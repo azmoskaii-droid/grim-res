@@ -1,0 +1,22 @@
+name: fetch map pieces
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: fetch
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free scans from polyhaven.com (CC0)
+        run: python3 tools/scans.py
+      - name: Models from sketchfab.com
+        if: always()
+        env:
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+        run: |
+          npm install --global @gltf-transform/cli@4 >/dev/null
+          python3 tools/fetch.py
